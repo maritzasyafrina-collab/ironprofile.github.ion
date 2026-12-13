@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What’s Your Iron Profile?</title>
+<meta name="claude:search" content="An interactive personality-style quiz about iron deficiency awareness. You answer eleven questions about your body and habits, build a plate of foods, and see your risk level and how much iron you actually absorb. Styled in crimson red like a viral MBTI test such as 16Personalities, with a blood-drop mascot.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--primary:#B93228;--hi:#B93228;--lo:#B93228;--text:#222;--rose:#F8E3E4;--bg:#FAFAFA;--card:#fff;--muted:#6b6b6b;--line:#F2C9CB;--track:#EFEAE9;--ok:#5FA05B;--warn:#E07B2E;--bad:#C0392B;--shadow:0 18px 40px -20px rgba(185,50,40,.4);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--text:#f3eaea;--bg:#171010;--card:#241a1a;--rose:#3a2123;--muted:#c9b4b4;--primary:#E5605A;--hi:#E5605A;--lo:#E5605A;--line:rgba(229,96,90,.32);--track:#3a2a2a;--ok:#7BC477;--warn:#F0963F}}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:linear-gradient(180deg,rgba(220,150,150,.3),transparent 440px) no-repeat,var(--bg);background-color:var(--bg)}
+#bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:6px;background:var(--track);z-index:5}
+#fill{height:100%;width:0;background:var(--primary);border-radius:0 6px 6px 0;transition:width .4s ease}
+main{max-width:600px;margin:0 auto;min-height:100vh;padding:48px 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.screen{width:100%;transition:opacity .3s ease,transform .3s ease}
+.screen.out{opacity:0;transform:translateY(14px)}
+h1{font-size:clamp(2.3rem,9vw,3.4rem);line-height:1.05;font-weight:800;margin:0 0 16px;letter-spacing:-.03em}
+h2{font-size:clamp(1.5rem,6vw,2rem);font-weight:800;margin:0 0 24px;line-height:1.2;letter-spacing:-.02em}
+p.sub{font-size:1.1rem;color:var(--muted);margin:0 0 28px;line-height:1.6}
+.btn{background:var(--primary);color:#fff;border:0;border-radius:999px;padding:16px 38px;font-size:1.1rem;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.btn.ghost{width:100%;background:var(--card);color:var(--primary);border:2px solid var(--line);border-radius:30px;padding:22px;font-size:1.25rem}
+#go{position:sticky;bottom:18px;z-index:4;box-shadow:var(--shadow)}
+.btn:focus-visible,.opt:focus-visible,.food:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:var(--card);color:var(--text);border:1.5px solid var(--line);border-radius:20px;padding:18px 20px;font-size:1.05rem;font-weight:600;font-family:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+.opt:hover{transform:translateY(-2px);border-color:var(--primary)}
+.opt.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+.multi .opt::after{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.multi .opt.sel::after{content:"✓";background:#fff;color:var(--primary);display:grid;place-items:center;font-size:.8rem;font-weight:800;border-color:#fff}
+.gc{background:var(--card);border:1.5px solid var(--line);border-radius:26px;padding:18px;margin-bottom:14px;text-align:left}
+.grp{font-weight:800;margin:0 0 10px;font-size:1.05rem}
+.grid.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.food{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--bg);color:var(--text);border:1.5px solid var(--line);border-radius:18px;padding:14px 6px;font-size:.92rem;font-weight:600;font-family:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+.food .e{font-size:2rem;line-height:1}
+.food:hover{border-color:var(--primary);transform:translateY(-2px)}
+.food.sel{background:var(--primary);color:#fff;border-color:var(--primary);animation:pop .25s ease}
+@keyframes pop{50%{transform:scale(1.07)}}
+.plate{width:230px;height:230px;border-radius:50%;margin:0 auto 24px;background:var(--card);border:8px solid var(--rose);box-shadow:0 18px 30px -16px rgba(0,0,0,.3),inset 0 0 0 10px var(--card),inset 0 0 0 12px var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;padding:34px;font-size:2rem}
+.plate small{font-size:1rem;color:var(--muted)}
+.count{color:var(--muted);margin:6px 0 16px;min-height:1.4em;font-weight:600}
+.spin{width:56px;height:56px;border:6px solid var(--rose);border-top-color:var(--primary);border-radius:50%;margin:0 auto 24px;animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.card{background:var(--card);border:2px solid var(--primary);border-radius:34px;padding:34px 20px;margin-bottom:32px;box-shadow:var(--shadow)}
+.emoji{font-size:4.2rem;line-height:1;margin-bottom:8px}
+.card h2{font-size:clamp(1.9rem,8vw,2.5rem);margin:0 0 8px}
+.tag{color:var(--muted);font-size:1.05rem;margin:0 0 20px;line-height:1.5}
+.pill{display:inline-flex;align-items:center;gap:10px;border:1.5px solid;border-radius:999px;padding:12px 22px;font-weight:700;margin:6px 0}
+.pill i{width:12px;height:12px;border-radius:50%;background:currentColor;flex:none}
+.pill.ok{color:var(--ok)}.pill.warn{color:var(--warn)}.pill.bad{color:var(--bad)}
+.pill.rose{background:var(--rose);border-color:var(--line);color:var(--primary);font-weight:500;font-size:.95rem;flex-wrap:wrap;justify-content:center}
+.pill.rose b{text-transform:uppercase;letter-spacing:.14em;font-weight:800}
+.eyebrow{font-weight:800;font-size:.85rem;letter-spacing:.22em;text-transform:uppercase;color:var(--primary);text-align:left;margin:26px 0 12px}
+.seg{position:relative;margin:16px 0 14px}.seg .bar{display:flex;height:24px;border-radius:999px;overflow:hidden}.bar i{flex:1}
+.s1{background:#8FC68B}.s2{background:#F4B860}.s3{background:#D97777}
+.pin{position:absolute;top:-6px;left:0;width:5px;height:36px;border-radius:3px;background:var(--text);transform:translateX(-2px);transition:left 1.2s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--muted);font-size:.95rem;text-align:left}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;background:var(--c)}
+.big{font-weight:700;text-align:left;margin:22px 0 14px;line-height:1.5}
+.callout{background:var(--card);border-left:5px solid var(--warn);padding:18px 22px;text-align:left;line-height:1.7;margin:0 0 22px}
+.rule{border:0;border-top:1.5px solid var(--track);margin:0}
+details.how summary{font-weight:800;font-size:.85rem;letter-spacing:.22em;text-transform:uppercase;color:var(--primary);text-align:left;cursor:pointer;padding:20px 0;list-style:none}
+details.how summary::-webkit-details-marker{display:none}
+details.how ul{text-align:left;color:var(--muted);line-height:1.65;margin:0 0 20px;padding-left:20px}
+summary:focus-visible,.back:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.chart{position:relative;text-align:left;margin-bottom:8px}
+.chart .lbl{display:flex;justify-content:space-between;font-weight:600;font-size:1.1rem;margin:14px 0 8px}
+.track{height:28px;background:var(--track);border-radius:999px;overflow:hidden}
+.b{height:100%;width:0;border-radius:999px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.b.total{background:#E39E9B}.b.abs{background:var(--primary);min-width:26px}
+.marker{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #8a8a8a}
+.marker span{position:absolute;bottom:-26px;left:6px;font-size:.78rem;white-space:nowrap;color:var(--muted)}
+.cap{font-size:.9rem;color:var(--muted);text-align:left;line-height:1.6;margin:34px 0 28px}
+.autopsy{background:var(--card);border:1.5px solid var(--line);border-radius:30px;padding:28px 26px;text-align:left;margin-bottom:20px}
+.autopsy h3{font-weight:800;font-size:.85rem;letter-spacing:.22em;text-transform:uppercase;color:var(--primary);margin:0 0 14px}
+.autopsy h4{font-weight:800;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--primary);margin:24px 0 8px}
+.autopsy p,.autopsy li{font-size:1.05rem;line-height:1.75}.autopsy p{margin:0 0 10px}.autopsy ul{margin:0 0 6px;padding-left:20px}.autopsy li{margin-bottom:6px}
+.note{font-size:.85rem;color:var(--muted);margin:0 0 24px;line-height:1.6}
+.back{display:block;background:none;border:0;color:var(--primary);font-weight:700;font-size:1rem;font-family:inherit;cursor:pointer;padding:8px 0;margin:0 0 8px;text-align:left}
+h1:focus,h2:focus{outline:none}
+.step{color:var(--muted);font-weight:600;margin-bottom:8px}
+.mascot{margin:0 auto 12px;width:fit-content}.mascot svg{display:block;filter:drop-shadow(0 8px 12px rgba(185,50,40,.3))}
+.hero{position:relative;height:200px;margin-bottom:12px}.hero .mascot{position:absolute;left:50%;top:0;transform:translateX(-50%)}
+.cell{position:absolute;animation:fl 6s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-12px)}}
+@media print{#bar,.btn,.back,.mascot,.hero,.spin{display:none!important}body{background:#fff;color:#000}main{display:block;padding:0}.autopsy,.card{break-inside:avoid;box-shadow:none}.screen{opacity:1!important;transform:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:2s!important}}
+</style>
+</head>
+<body>
+<div id="bar"><div id="fill"></div></div>
+<main><div id="app" class="screen"></div></main>
+<script>
+// ---------- ILLUSTRATIONS ----------
+function drop(mood="happy",w=120){
+  const eyes={happy:'<circle cx="41" cy="57" r="5" fill="#fff"/><circle cx="61" cy="57" r="5" fill="#fff"/><circle cx="42" cy="58" r="2.5" fill="#212121"/><circle cx="62" cy="58" r="2.5" fill="#212121"/><circle cx="32" cy="68" r="4" fill="#FFCDD2" opacity=".6"/><circle cx="70" cy="68" r="4" fill="#FFCDD2" opacity=".6"/>',
+   tired:'<path d="M35 58h12M55 58h12" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M36 64q5 4 10 0M56 64q5 4 10 0" stroke="#7f1717" stroke-width="2" fill="none"/>',
+   dizzy:'<path d="M36 52l10 10m0-10l-10 10M56 52l10 10m0-10l-10 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'}[mood];
+  const mouth={happy:"M42 70q9 9 18 0",tired:"M44 76q7-4 14 0",dizzy:"M42 76q4-5 8 0t8 0"}[mood];
+  return `<svg width="${w}" height="${w*1.12}" viewBox="0 0 100 112" role="img" aria-label="Iron drop mascot"><path d="M50 6C50 6 14 48 14 74a36 36 0 0 0 72 0C86 48 50 6 50 6Z" style="fill:var(--primary)"/><ellipse cx="29" cy="68" rx="4" ry="10" fill="#fff" opacity=".25" transform="rotate(20 29 68)"/>${eyes}<path d="${mouth}" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><text x="51" y="100" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" opacity=".85">Fe</text></svg>`;
+}
+const cell=(sz,css,d)=>`<svg class="cell" style="${css};animation-delay:${d}s" width="${sz}" height="${sz}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#E57373"/><ellipse cx="20" cy="20" rx="8" ry="6" fill="#C62828" opacity=".55"/></svg>`;
+
+// ---------- DATA ----------
+const TARGETS={"Girl, 14–18":15,"Woman, 19–50":18,"Pregnant":27,"Woman, 51+":8};
+const NONE="None of these";
+const QUESTIONS=[
+ {id:"who",icon:"🧍",q:"Who are you answering for?",o:Object.keys(TARGETS)},
+ {id:"period",icon:"🩸",q:"How would you describe your periods?",o:["Light or short","Normal","Heavy, or longer than 7 days","I don’t have periods"]},
+ {id:"diet",icon:"🥗",q:"What best describes your diet?",o:["Vegan","Vegetarian","Pescatarian","Mixed","Meat-heavy"]},
+ {id:"meat",icon:"🥩",q:"How many red meat meals do you eat per week?",o:["None","1–2","3–4","5 or more"]},
+ {id:"tea",icon:"☕",q:"How often do you drink coffee or tea within an hour of eating?",o:["Never","A few times a month","Most days","Several times a day"]},
+ {id:"vitc",icon:"🍊",q:"How often do your meals include vitamin C foods, like citrus, peppers, tomatoes or berries?",o:["Rarely","Some meals","Most meals"]},
+ {id:"sym",icon:"😴",multi:1,q:"Which symptoms have lasted for weeks? Select all that apply.",o:["Constant tiredness","Pale skin","Cold hands and feet","Brittle nails or hair loss","Restless legs at night","Dizzy when standing up","Short of breath on stairs","Cravings for ice or dirt",NONE]},
+ {id:"hist",icon:"🏥",multi:1,q:"What is in your medical history? Select all that apply.",o:["Diagnosed with anemia before","Celiac or inflammatory bowel disease","Ulcer, gastritis or H. pylori","Stomach or gut surgery","Kidney disease","Heart failure","Cancer or chemotherapy","Blood in stool or frequent nosebleeds","Surgery or heavy blood loss in the last year",NONE]},
+ {id:"meds",icon:"💊",multi:1,q:"Which medications or supplements do you take?",o:["Antacids or acid reducers (PPIs)","Aspirin or NSAIDs (like ibuprofen)","Blood thinners","Calcium supplements","Thyroid medication","Antibiotics (recent course)","Iron supplements","Oral contraceptives","None, I take no medications"]},
+ {id:"act",icon:"🏃",multi:1,q:"What kinds of physical activity do you do?",o:["Running or long-distance","Cycling","Swimming","Team sports","Weight training","Yoga, walking or stretching","Little or no exercise"]},
+ {id:"life",icon:"🌙",multi:1,q:"Which of these lifestyle habits fit you?",o:["Drink alcohol most days","Often skip meals or diet strictly","Mostly eat processed or fast food","Live at high altitude","Donate blood regularly",NONE]}
+];
+// Foods: [name, emoji, iron mg per serving (approx), iron type, absorption modifier, note shown in The Autopsy]
+const GROUPS=[
+ {name:"🌱 Protein: plants",items:[["Tofu","🧈",3.4,"nonHeme"],["Lentils","🥣",3.3,"nonHeme"],["Black Beans","🫘",3.6,"nonHeme"]]},
+ {name:"🍖 Protein: meat",items:[["Beef","🥩",2.6,"heme"],["Chicken","🍗",1.1,"heme"],["Pork","🥓",0.9,"heme"]]},
+ {name:"🐟 Protein: seafood",items:[["Oysters","🦪",5.7,"heme"],["Sardines","🐟",2.5,"heme"],["Shrimp","🦐",0.7,"heme"]]},
+ {name:"🥬 Veggies and fiber",items:[["Spinach","🍃",3.6,"nonHeme"],["Water Spinach","🌱",2.0,"nonHeme"],["Bok Choy","🥬",1.8,"nonHeme"],["Broccoli","🥦",1.0,"nonHeme"]]},
+ {name:"🍚 Carbs and grains",items:[["White Rice","🍚",0.2,"nonHeme"],["Whole Wheat Bread","🍞",1.5,"nonHeme",-.2,"The phytates in your whole wheat bread reduced plant iron absorption a little."],["Quinoa","🌾",2.8,"nonHeme"]]},
+ {name:"🥤 Drinks and fruit",items:[["Orange Juice","🍊",0.3,"nonHeme",.5,"The vitamin C in your orange juice boosted how much plant iron you absorbed."],["Kiwi","🥝",0.3,"nonHeme",.3,"The vitamin C in your kiwi boosted how much plant iron you absorbed."],["Green Tea","🍵",0.1,"nonHeme",-.5,"The tannins in your green tea blocked plant iron absorption."],["Coffee","☕",0.1,"nonHeme",-.5,"The tannins in your coffee blocked plant iron absorption."],["Milk","🥛",0.1,"nonHeme",-.3,"The calcium in your milk competed with iron for absorption."],["Water","💧",0,"nonHeme"]]}
+];
+const FLAT=GROUPS.flatMap((g,gi)=>g.items.map(f=>({gi,f})));
+
+// ---------- STATE ----------
+let A={},picked=new Set(),sel=new Set();
+const app=document.getElementById("app"),fill=document.getElementById("fill"),N=QUESTIONS.length;
+function show(html,pct){app.classList.add("out");setTimeout(()=>{app.innerHTML=html;fill.style.width=pct+"%";app.classList.remove("out");window.scrollTo(0,0);const h=app.querySelector("h1,h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}},300)}
+
+function intro(){
+  A={};picked=new Set();
+  show(`<div class="hero">${cell(34,"left:6%;top:30px",0)}${cell(24,"left:20%;top:120px",1.5)}${cell(40,"right:8%;top:20px",.8)}${cell(26,"right:22%;top:130px",2.2)}<div class="mascot">${drop("happy",150)}</div></div>
+  <h1>WHAT’S YOUR IRON PROFILE?</h1>
+  <p class="sub">Answer 11 quick questions about your body, habits and plate. See your risk level and how much iron you really absorb.</p>
+  <button class="btn" onclick="question(0)">Start Test →</button><p class="note" style="margin:20px 0 0">For awareness only. This is not medical advice or a diagnosis.</p>`,0);
+}
+function question(i){
+  const Q=QUESTIONS[i],prev=A[Q.id];
+  sel=new Set(Q.multi&&prev?prev.map(x=>Q.o.indexOf(x)).filter(k=>k>=0):[]);
+  const on=(k,o)=>Q.multi?sel.has(k):prev===o;
+  const opts=Q.o.map((o,k)=>`<button class="opt${on(k,o)?" sel":""}" aria-pressed="${on(k,o)}" onclick="${Q.multi?`mtoggle(${k},${Q.o.length-1})`:`answer(${i},${k})`}">${o}</button>`).join("");
+  show(`<button class="back" onclick="back(${i})">← Back</button><div class="mascot">${drop("happy",76)}</div><div class="step">Question ${i+1} of ${N}</div><h2>${Q.icon} ${Q.q}</h2><div class="opts${Q.multi?" multi":""}">${opts}</div>${Q.multi?`<button class="btn" style="margin-top:20px" onclick="answer(${i},[...sel])">Continue →</button>`:""}`,i/(N+1)*100);
+}
+function back(i){i===0?intro():question(i-1)}
+function mtoggle(k,none){
+  if(k===none)sel=new Set(sel.has(k)?[]:[k]);else{sel.delete(none);sel.has(k)?sel.delete(k):sel.add(k)}
+  document.querySelectorAll(".opt").forEach((b,j)=>{b.classList.toggle("sel",sel.has(j));b.setAttribute("aria-pressed",sel.has(j))});
+}
+function answer(i,v){
+  const Q=QUESTIONS[i];A[Q.id]=Q.multi?v.map(k=>Q.o[k]):Q.o[v];
+  if(i===N-1)builder();else question(i+1);
+}
+
+const MAXPICK=8;
+function builder(){
+  picked=new Set();let k=0;
+  const html=GROUPS.map(g=>`<section class="gc"><div class="grp">${g.name}</div><div class="grid g">${g.items.map(f=>`<button class="food" aria-pressed="false" onclick="toggle(${k++})"><span class="e">${f[1]}</span>${f[0]}</button>`).join("")}</div></section>`).join("");
+  show(`<button class="back" onclick="question(${N-1})">← Back</button><h2>Build Your Plate</h2><p class="sub">Pick at least 3 foods. Choose as many as you like from each group, up to ${MAXPICK} in total.</p>
+  <div class="plate" id="plate"><small>Your plate is empty</small></div>${html}
+  <p class="count" id="count">0 foods picked</p>
+  <button class="btn" id="go" style="display:none" onclick="loading()">Calculate Absorption →</button>`,N/(N+1)*100);
+}
+function toggle(id){
+  if(picked.has(id))picked.delete(id);else if(picked.size<MAXPICK)picked.add(id);
+  document.querySelectorAll(".food").forEach((b,j)=>{b.classList.toggle("sel",picked.has(j));b.setAttribute("aria-pressed",picked.has(j))});
+  document.getElementById("plate").innerHTML=picked.size?[...picked].map(j=>FLAT[j].f[1]).join(""):"<small>Your plate is empty</small>";
+  const g=new Set([...picked].map(j=>FLAT[j].gi)).size;
+  document.getElementById("count").textContent=`${picked.size} of ${MAXPICK} foods, from ${g} group${g===1?"":"s"}`;
+  document.getElementById("go").style.display=picked.size>=3?"inline-block":"none";
+}
+function loading(){show(`<div class="spin" role="status"></div><h2>Analyzing your iron profile...</h2>`,100);setTimeout(result,2300)}
+
+// ---------- RULE ENGINE 1: the plate ----------
+function plate(){
+  let heme=0,nonHeme=0,mod=1,enh=null,inh=null;
+  [...picked].map(i=>FLAT[i].f).forEach(([n,,iron,t,m,note])=>{
+    if(t==="heme")heme+=iron;else nonHeme+=iron;      // split by iron type (meat and seafood = heme)
+    if(m){mod+=m;if(m>0)enh=enh||note;else inh=inh||note} // vitamin C raises, tannins/calcium/phytates lower plant iron
+  });
+  if(heme>0&&nonHeme>0)mod+=.25;                       // meat factor: animal protein helps plant iron absorb
+  mod=Math.min(2,Math.max(.1,mod));                    // clamp modifier
+  const absorbed=heme*.20+nonHeme*.05*mod;             // heme ~20%, plant ~5% (scaled by modifier)
+  let why;
+  if(inh&&enh)why="A vitamin C food on your plate helped, but something else blocked iron, so they roughly cancelled out.";
+  else if(inh)why=inh;
+  else if(enh)why=enh;
+  else if(heme&&nonHeme)why="Your meat or seafood also helped you absorb the plant iron on your plate.";
+  else if(heme)why="Meat and seafood iron is absorbed about four times better than plant iron.";
+  else why="Plant iron is absorbed at only about 5%, so a meat-free plate loses most of its iron.";
+  return{total:heme+nonHeme,absorbed,why,groups:new Set([...picked].map(i=>FLAT[i].gi)).size};
+}
+
+// ---------- RULE ENGINE 2: personal risk score ----------
+const NONES=[NONE,"None, I take no medications","Little or no exercise"];
+const W={ // points added per selected option
+ hist:{"Diagnosed with anemia before":1.2,"Celiac or inflammatory bowel disease":1.2,"Ulcer, gastritis or H. pylori":1.2,"Stomach or gut surgery":1,"Kidney disease":1,"Heart failure":.8,"Cancer or chemotherapy":1,"Blood in stool or frequent nosebleeds":1.2,"Surgery or heavy blood loss in the last year":1.2},
+ meds:{"Antacids or acid reducers (PPIs)":1,"Aspirin or NSAIDs (like ibuprofen)":.8,"Blood thinners":.8,"Calcium supplements":.5,"Thyroid medication":.4,"Antibiotics (recent course)":.3},
+ act:{"Running or long-distance":1.2,"Cycling":.6,"Swimming":.5,"Team sports":.6,"Weight training":.3},
+ life:{"Drink alcohol most days":.8,"Often skip meals or diet strictly":1,"Mostly eat processed or fast food":.6,"Live at high altitude":.6,"Donate blood regularly":1.2}
+};
+function risk(){
+  const f=[],add=(key,label,pts,tip)=>{if(pts>0)f.push({key,label,pts,tip})};
+  const sym=(A.sym||[]).filter(x=>x!==NONE);
+  const pick=k=>(A[k]||[]).filter(x=>!NONES.includes(x)),pts=k=>pick(k).reduce((t,x)=>t+(W[k][x]||0),0);
+  const lab=(k,d)=>{const r=pick(k);return r.length?r[0]+(r.length>1?` +${r.length-1} more`:""):d};
+  add("sym",`${sym.length} lasting symptom${sym.length>1?"s":""}`,sym.length*.8,"Your symptoms can have many causes. Ask a doctor for a ferritin blood test, which is the best check of iron stores.");
+  add("period","Heavy periods",A.period&&A.period.startsWith("Heavy")?2:0,"Heavy periods drain iron every month. Track your flow and mention it to a doctor.");
+  add("plant",A.diet==="Vegan"?"Vegan diet":"Vegetarian diet",{Vegan:2,Vegetarian:1.5,Pescatarian:.5}[A.diet]||0,"Aim for about 1.8 times the usual iron target. Pair lentils, beans and greens with a vitamin C food.");
+  add("meat","Little red meat",{None:1.5,"1–2":.5}[A.meat]||0,"Add a serving or two of red meat, poultry or shellfish each week, since heme iron absorbs about four times better.");
+  add("tea","Tea or coffee with meals",{"Most days":1,"Several times a day":2}[A.tea]||0,"Wait about an hour after meals before coffee or tea so tannins can’t block absorption.");
+  add("vitc","Few vitamin C foods",A.vitc==="Rarely"?1:0,"Add citrus, peppers or tomatoes to iron-rich meals. Vitamin C can double plant iron absorption.");
+  add("hist",lab("hist"),pts("hist"),"Some conditions cause hidden blood loss or poor absorption. Ask your doctor how often to check your iron.");
+  add("meds",lab("meds"),pts("meds"),"Some medicines lower iron absorption or cause gut bleeding. Ask your pharmacist, and keep iron doses a couple of hours apart from antacids, calcium and thyroid pills.");
+  add("act",lab("act"),pts("act"),"Endurance and impact sports raise iron loss through sweat and red blood cell breakdown. Eat iron-rich foods after training and ask about yearly ferritin checks.");
+  add("life",lab("life"),pts("life"),"Alcohol, skipped meals, processed food and regular donation all push iron down. Build in regular iron-rich meals.");
+  add("preg","Pregnancy",A.who==="Pregnant"?1.5:0,"Pregnancy needs 27 mg a day. Ask your care team about a prenatal with iron.");
+  f.sort((a,b)=>b.pts-a.pts);
+  let score=f.reduce((t,x)=>t+x.pts,0);
+  if((A.meds||[]).includes("Iron supplements"))score=Math.max(0,score-1); // supplements offset some risk
+  return{f,score,level:score<4?"Low":score<8?"Moderate":"High"};
+}
+const NAMES={tea:["The Caffeine Crusher","☕"],plant:["The Tired Plant-Eater","🌱"],meat:["The Tired Plant-Eater","🌱"],period:["The Silent Drainer","🩸"],sym:["The Running-on-Empty","🔋"],hist:["The Leaky Absorber","🕳️"],meds:["The Medicine Cabinet","💊"],act:["The Iron Burner","🏃"],life:["The Habit Drainer","🔄"],preg:["The Iron Borrower","🤰"],vitc:["The Vitamin C Skipper","🍊"]};
+
+const WHY={
+ sym:"Iron builds hemoglobin, the protein that carries oxygen. When iron runs low, the whole body can feel under-fuelled.",
+ period:"Each heavy period can remove more iron than your food puts back, so stores fall a little every month.",
+ plant:"Plant iron is absorbed far less efficiently than meat iron, so plant-based eaters need to eat more of it and pair it with vitamin C.",
+ meat:"Meat and seafood supply heme iron, which is absorbed about four times better than plant iron. Eating little of it lowers your intake.",
+ tea:"Tannins in tea and coffee bind iron in the gut. Drinking them with meals can cut plant iron absorption by up to half.",
+ vitc:"Vitamin C turns plant iron into a form the gut absorbs more easily. Without it, much of that iron passes through.",
+ hist:"Some conditions cause slow blood loss or stop the gut from absorbing iron, so low iron can build up quietly.",
+ meds:"Acid reducers, calcium and some other medicines reduce absorption. Aspirin and NSAIDs can cause small gut bleeds over time.",
+ act:"Hard training raises iron loss through sweat and the breakdown of red blood cells, and it raises the amount you need.",
+ life:"Alcohol, skipped meals, processed food and regular blood donation all lower iron intake or stores.",
+ preg:"Pregnancy needs about 27 mg a day because blood volume rises and the baby draws on your stores."
+};
+const SYM_WHY={
+ "Constant tiredness":"Less oxygen reaches your muscles and brain.",
+ "Pale skin":"Fewer or smaller red blood cells make skin and the inside of the eyelids look paler.",
+ "Cold hands and feet":"Poor oxygen delivery can make the body hold back blood flow to the hands and feet.",
+ "Brittle nails or hair loss":"Hair and nails are low priority, so they lose out when iron is short.",
+ "Restless legs at night":"Low iron in the brain is linked to restless legs syndrome.",
+ "Dizzy when standing up":"Less oxygen-carrying capacity can make you light-headed when blood pressure shifts.",
+ "Short of breath on stairs":"The heart and lungs work harder to deliver the oxygen your body needs.",
+ "Cravings for ice or dirt":"This is called pica, and it is a classic sign of iron deficiency."
+};
+function cards(p,r){
+  const L=k=>(A[k]||[]).filter(x=>!NONES.includes(x));
+  const sym=L("sym"),li=a=>a.map(x=>`<li>${x}</li>`).join("");
+  const pct=p.total?Math.round(p.absorbed/p.total*100):0;
+  const stage={Low:"Your answers don’t point to a strong risk right now. If you have symptoms, a routine blood test is still sensible.",Moderate:"Your answers suggest your stores could be running low, around stage 1 or 2. Many people feel unwell before their hemoglobin changes.",High:"Your answers suggest a real chance of low stores or anemia. It is worth booking a blood test soon."}[r.level];
+  const autopsy=`<div class="autopsy"><h3>The Autopsy</h3>
+   <h4>Your plate</h4><p>${p.why}</p><p>You ate ${p.total.toFixed(1)} mg of iron across ${p.groups} of 6 food groups and absorbed about ${p.absorbed.toFixed(2)} mg, or ${pct}% of what was on the plate.</p>
+   ${r.f.length?`<h4>What your answers point to</h4><ul>${r.f.slice(0,4).map(x=>`<li><b>${x.label}:</b> ${WHY[x.key]}</li>`).join("")}</ul>`:""}
+   ${sym.length?`<h4>Your symptoms and iron</h4><ul>${sym.map(x=>`<li><b>${x}:</b> ${SYM_WHY[x]}</li>`).join("")}</ul><p>None of these is specific to iron. Thyroid problems, low B12 and poor sleep can look similar, which is why a blood test matters.</p>`:""}
+   <h4>Where you might be on the iron scale</h4>
+   <ul><li><b>Stage 1, low stores:</b> ferritin falls first, often with no symptoms.</li><li><b>Stage 2, iron-poor blood cell production:</b> tiredness and brain fog can begin.</li><li><b>Stage 3, iron deficiency anemia:</b> hemoglobin drops and symptoms get stronger.</li></ul>
+   <p>${stage} This is an estimate from a quiz, not a diagnosis.</p></div>`;
+  const todo=r.f.slice(0,5).map(x=>x.tip);
+  todo.push("Avoid starting high-dose iron supplements before testing. Too much iron can be harmful, so let your results guide the dose.");
+  const act=`<div class="autopsy alt"><h3>What to do about it</h3><ul>${li(todo)}</ul></div>`;
+  const tests=["<b>Ferritin:</b> shows how much iron you have stored.","<b>Complete blood count (CBC):</b> shows hemoglobin and red blood cell size.","<b>Transferrin saturation, serum iron and TIBC:</b> show how much iron is moving in your blood.","<b>CRP:</b> inflammation can push ferritin up and hide low iron."];
+  if(["Vegan","Vegetarian"].includes(A.diet))tests.push("<b>Vitamin B12 and folate:</b> low levels also cause tiredness and anemia on plant-based diets.");
+  if(L("hist").length||L("meds").length||sym.includes("Cravings for ice or dirt"))tests.push("<b>Gut checks:</b> ask about celiac screening or a check for slow gut bleeding.");
+  if(A.period&&A.period.startsWith("Heavy"))tests.push("<b>Period review:</b> ask why your periods are heavy and whether it needs treatment.");
+  if(A.who==="Pregnant")tests.push("<b>Pregnancy checks:</b> ask when your routine iron and hemoglobin tests are due.");
+  const tell=[sym.length?`Symptoms: ${sym.join(", ").toLowerCase()}, and how long you have had them.`:"Any symptoms you notice and how long they last."];
+  if(A.period&&A.period!=="I don’t have periods")tell.push(`Your periods: ${A.period.toLowerCase()}. Note how many days they last and how many pads or tampons you use a day.`);
+  tell.push(`Your diet: ${A.diet.toLowerCase()}, ${A.meat.toLowerCase()} red meat meals a week, tea or coffee near meals: ${A.tea.toLowerCase()}.`);
+  tell.push(L("meds").length?`Medicines and supplements: ${L("meds").join(", ")}. Bring the names and doses.`:"That you take no regular medicines or supplements.");
+  if(L("hist").length)tell.push(`Medical history: ${L("hist").join(", ")}.`);
+  if(L("act").length||L("life").length)tell.push(`Activity and habits: ${[...L("act"),...L("life")].join(", ").toLowerCase()}.`);
+  const ask=["Could my symptoms come from low iron, and what else could cause them?","Which tests do I need, and how should I prepare?","What ferritin level do you treat at? Guidelines vary.","Do I need a supplement, how much, and for how long?","When should I recheck my levels?","Should we look for a hidden cause of iron loss?"];
+  const doc=`<div class="autopsy"><h3>Taking this to your doctor</h3><h4>Tests to ask about</h4><ul>${li(tests)}</ul><h4>What to tell them</h4><ul>${li(tell)}</ul><h4>Questions to ask</h4><ul>${li(ask)}</ul><p>Get urgent care for chest pain, fainting, severe shortness of breath, or black or bloody stools.</p></div>`;
+  return autopsy+act+doc;
+}
+const TAGS={low:"Nothing extreme, and a good base to protect.",tea:"Your daily cup is working against your plate.",plant:"Plenty of plants, but they need backup to be absorbed.",meat:"Plenty of plants, but they need backup to be absorbed.",period:"Your body loses iron faster than your plate replaces it.",sym:"Your body is already sending signals.",hist:"Your health history may be quietly costing iron.",meds:"Some of your medicines may be getting in iron’s way.",act:"You burn through iron faster than most people.",life:"Everyday habits are nibbling at your iron.",preg:"You’re building a baby and a blood supply at once.",vitc:"One easy habit could change a lot."};
+const PILL={Low:["ok","Low risk · looking steady"],Moderate:["warn","Moderate risk · stores may be running low"],High:["bad","High risk · worth a blood test"]};
+const LEVELTXT={Low:"Your answers don’t point to a strong risk right now. Keep pairing iron-rich foods with vitamin C to protect your stores.",Moderate:"Your answers suggest your iron stores could be running low. You may not be anemic yet, but vitamin C with meals and keeping tannins away from them are the fastest fixes.",High:"Your answers suggest a real chance of low stores or anemia. A blood test soon is the best next step, and the cards below show what to ask for."};
+const RDA={"Girl, 14–18":"girls 14–18","Woman, 19–50":"women 19–50","Pregnant":"pregnancy","Woman, 51+":"women 51+"};
+function result(){
+  const p=plate(),r=risk(),lv=r.level;
+  const [name,emoji]=lv==="Low"?["The Iron Optimizer","💪"]:NAMES[r.f[0].key];
+  const tag=TAGS[lv==="Low"?"low":r.f[0].key];
+  const veg=["Vegan","Vegetarian"].includes(A.diet),target=Math.round(TARGETS[A.who]*(veg?1.8:1));
+  const max=Math.max(p.total,target/3)*1.1,pc=v=>(v/max*100).toFixed(1);
+  const mood=lv==="Low"?"happy":lv==="Moderate"?"tired":"dizzy",[pc1,pt]=PILL[lv];
+  show(`<div class="mascot">${drop(mood,92)}</div>
+  <div class="card"><div class="emoji">${emoji}</div><h2>${name}</h2><p class="tag">${tag}</p>
+    <div class="pill ${pc1}"><i></i>${pt}</div><br>
+    <div class="pill rose"><b>Daily target · ${target} mg</b> (RDA for ${RDA[A.who]}${veg?", ×1.8 for plant-based diets":""})</div></div>
+  <div class="eyebrow">Risk level</div>
+  <div class="seg"><div class="bar"><i class="s1"></i><i class="s2"></i><i class="s3"></i></div><b class="pin" data-w="${Math.min(r.score/12,1)*100}"></b></div>
+  <div class="legend"><span style="--c:#8FC68B">low · looking steady</span><span style="--c:#F4B860">moderate · stores may be low</span><span style="--c:#D97777">high · see a doctor</span></div>
+  <p class="big">${r.f.length?`Largest single factor: ${r.f[0].label}.`:"No strong risk factors found."}</p>
+  <p class="callout">${LEVELTXT[lv]} This is an estimate from a quiz, not a diagnosis.</p>
+  <hr class="rule">
+  <details class="how"><summary>See how this was scored +</summary><ul>
+   <li>Iron per serving is a rounded approximation based on USDA FoodData Central values. Real servings vary.</li>
+   <li>Absorption rates (about 20% for meat and seafood iron, about 5% for plant iron, adjusted for vitamin C, tannins, calcium and phytates) are simplified from the NIH Office of Dietary Supplements iron fact sheet. Real absorption varies between people and rises when stores are low.</li>
+   <li>Daily targets of 15, 18, 27 and 8 mg follow the US Recommended Dietary Allowances, with the 1.8 times increase suggested for vegetarians.</li>
+   <li>The risk score and its cutoffs are this quiz’s own estimates, not clinical thresholds.</li>
+   <li>Only a blood test, read by a clinician, can diagnose iron deficiency.</li></ul></details>
+  <div class="eyebrow" style="margin-top:8px">The math</div>
+  <div class="chart">
+   <div class="lbl"><span>Iron on this plate</span><b>${p.total.toFixed(1)} mg</b></div><div class="track"><div class="b total" data-w="${pc(p.total)}"></div></div>
+   <div class="lbl"><span>Absorbed from this plate</span><b>${p.absorbed.toFixed(1)} mg</b></div><div class="track"><div class="b abs" data-w="${pc(p.absorbed)}"></div></div>
+   <div class="marker" style="left:${pc(target/3)}%"><span>1/3 of daily target</span></div></div>
+  <p class="cap">The dashed line marks one third of your ${target} mg daily target, the share one meal should give. Absorbed iron is what your body keeps, usually about 10–18% on a mixed diet.</p>
+  ${cards(p,r)}
+  <p class="note">This quiz is for awareness, not a diagnosis. Only a blood test can confirm iron deficiency.</p>
+  <button class="btn ghost" onclick="intro()">Take the test again</button>`,100);
+  setTimeout(()=>{document.querySelectorAll(".b").forEach(b=>b.style.width=b.dataset.w+"%");document.querySelectorAll(".pin").forEach(m=>m.style.left=m.dataset.w+"%")},450);
+}
+
+intro();
+</script>
+</body>
+</html>
